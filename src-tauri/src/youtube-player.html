@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin">
+<style>html,body,#video,iframe{margin:0;width:100%;height:100%;border:0;background:#080808}</style></head>
+<body><div id="video"></div><script>
+"use strict";
+const videoId = location.hash.slice(1);
+const ownerOrigin = location.ancestorOrigins[0];
+let player;
+let ready = false;
+let generation;
+function send(data) { parent.postMessage({...data, generation}, ownerOrigin); }
+function report() {
+  if (ready) send({type:"progress", seconds:player.getCurrentTime(), duration:player.getDuration(), volume:player.getVolume()});
+}
+window.onYouTubeIframeAPIReady = function () {
+  if (!/^[\w-]{11}$/.test(videoId)) return;
+  player = new YT.Player("video", {
+    host:"https://www.youtube.com",
+    videoId,
+    playerVars:{ origin:location.origin, playsinline:1, controls:1, rel:0, fs:0, iv_load_policy:3, disablekb:1 },
+    events:{
+      onReady() { ready = true; send({type:"ready"}); report(); },
+      onStateChange(event) { report(); send({type:"state", value:event.data}); },
+      onError(event) { send({type:"error", value:event.data}); },
+      onAutoplayBlocked() { send({type:"blocked"}); }
+    }
+  });
+};
+addEventListener("message", event => {
+  if (event.source !== parent || event.origin !== ownerOrigin || !ready) return;
+  const command = event.data;
+  switch (command?.type) {
+    case "select":
+      if (!/^[\w-]{11}$/.test(command.videoId)) return;
+      generation = command.generation;
+      if (command.play) player.loadVideoById(command.videoId);
+      else player.cueVideoById(command.videoId);
+      break;
+    case "play": player.playVideo(); break;
+    case "pause": player.pauseVideo(); break;
+    case "seek": player.seekTo(command.value, true); break;
+    case "volume": player.setVolume(command.value); break;
+  }
+});
+setInterval(report, 500);
+</script><script src="https://www.youtube.com/iframe_api" onerror="send({type:'error',value:'network'})"></script></body></html>

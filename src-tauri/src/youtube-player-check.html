@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Проверка YouTube</title>
+<iframe id="video" title="Проверка YouTube" width="600" height="340" allow="autoplay; encrypted-media; fullscreen"
+  sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
+<script>
+const frame = document.querySelector("iframe");
+const page = new URL("PLAYER_PAGE");
+addEventListener("message", event => {
+  if (event.source !== frame.contentWindow || event.origin !== page.origin) return;
+  const data = event.data;
+  if (data.type === "ready") {
+    frame.contentWindow.postMessage({type:"volume", value:0}, page.origin);
+    frame.contentWindow.postMessage({type:"select", videoId:"M7lc1UVf-VE", generation:1, play:true}, page.origin);
+  }
+  if (data.type === "error") location.href = "https://result.invalid/error-" + encodeURIComponent(data.value);
+  if (data.type === "progress" && data.seconds > 1) location.href = "https://result.invalid/playing";
+});
+frame.src = page.href + "#M7lc1UVf-VE";
+</script></html>

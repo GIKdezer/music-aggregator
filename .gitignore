@@ -1,0 +1,26 @@
+# зависимости и сборка
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# секреты и локальные данные — никогда не коммитим
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*client_secret*.json
+credentials*.json
+*.log
+
+# мусор
+*.patch
+*.rar
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
